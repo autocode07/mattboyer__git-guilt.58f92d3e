@@ -470,8 +470,7 @@ class Formatter(object):
         if self.longest_bargraph <= self.bargraph_max_width:
             return graph_width
 
-        scaled_width = 1 + \
-            int(graph_width * (self.bargraph_max_width - 1) /
+        scaled_width = 1 + int(graph_width * (self.bargraph_max_width - 1) /
                 self.longest_bargraph)
 
         return scaled_width
