@@ -238,18 +238,20 @@ class BlameTicket(object):
         return ' '.join(git_config_params)
 
     def blame_args(self):
-        blame_args = [
-            'blame',
-            '--encoding=utf-8',
-            '--',
-            self.versioned_file.repo_path
-        ]
-
-        if self.args.email:
-            blame_args.insert(1, '--show-email')
-        if self.versioned_file.git_revision:
-            blame_args.append(self.versioned_file.git_revision)
-        return blame_args
+        """TODO: Implement this function"""
+        args = ['blame']
+    
+        # Add email flag if specified in command line args
+        if hasattr(self.args, 'email') and self.args.email:
+            args.append('-e')
+    
+        # Add the revision
+        args.append(self.versioned_file.git_revision)
+    
+        # Add separator and file path
+        args.extend(['--', self.versioned_file.repo_path])
+    
+        return args
 
     def blame_env(self):
         environment = dict()
