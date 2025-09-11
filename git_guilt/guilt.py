@@ -140,7 +140,7 @@ class GitRunner(object):
         return out.decode('utf_8').splitlines()
 
     def get_delta_files(self, since_rev, until_rev):
-        '''
+        """
         Returns a list of files which have been modified between since_rev and
         until_rev.
 
@@ -150,30 +150,39 @@ class GitRunner(object):
         :type until_rev: str
         :return: A `(text_files, binary_files)` tuple
         :rtype: tuple
-        '''
-
-        # We wanna take note of binary files and process them differently
+        """
+        # Get list of all files that changed between the revisions
+        diff_args = ['diff', '--name-only', since_rev, until_rev]
+        try:
+            changed_files = self.run_git(diff_args)
+        except ValueError:
+            # No files changed
+            return (set(), set())
+    
+        if not changed_files:
+            return (set(), set())
+    
+        # Use numstat to identify binary vs text files
+        numstat_args = ['diff', '--numstat', since_rev, until_rev]
+        try:
+            numstat_lines = self.run_git(numstat_args)
+        except ValueError:
+            # Fallback to treating all files as text if numstat fails
+            return (set(changed_files), set())
+    
         text_files = set()
         binary_files = set()
-
-        diff_args = ['diff', '-z', '--numstat', since_rev]
-        if until_rev:
-            diff_args.append(until_rev)
-
-        num_stat_lines = self.run_git(diff_args)
-        num_stat_lines = num_stat_lines[0].split(chr(0))
-        if 0 == len(num_stat_lines):
-            raise ValueError()
-        if not num_stat_lines[-1]:
-            num_stat_lines = num_stat_lines[:-1]
-
-        for num_stat_line in num_stat_lines:
-            (additions, deletions, file_name) = num_stat_line.split('\t')
-            if ('-', '-') == (additions, deletions):
-                binary_files.add(file_name)
-            else:
-                text_files.add(file_name)
-
+    
+        for line in numstat_lines:
+            parts = line.split('\t')
+            if len(parts) >= 3:
+                additions, deletions, filename = parts[0], parts[1], parts[2]
+                # Binary files show '-' for both additions and deletions in numstat
+                if additions == '-' and deletions == '-':
+                    binary_files.add(filename)
+                else:
+                    text_files.add(filename)
+    
         return (text_files, binary_files)
 
     def populate_tree(self, rev):
