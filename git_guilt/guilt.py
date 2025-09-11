@@ -387,18 +387,6 @@ class Formatter(object):
         return sum([2 if unicodedata.east_asian_width(c) in wide else 1
                     for c in unicode_string])
 
-    def red(self, text):
-        if self._is_tty:
-            return ''.join((Formatter._red, str(text), Formatter._normal))
-        else:
-            return str(text)
-
-    def green(self, text):
-        if self._is_tty:
-            return ''.join((Formatter._green, str(text), Formatter._normal))
-        else:
-            return str(text)
-
     @property
     def longest_name(self):
         return len(max(
@@ -488,9 +476,13 @@ class Formatter(object):
         graph_width = self._scale_bargraph(abs(delta.count))
 
         if delta.count > 0:
-            bargraph = self.green('+' * graph_width)
+            bargraph = '+' * graph_width
+            if self._is_tty:
+                bargraph = Formatter._green + bargraph + Formatter._normal
         elif delta.count < 0:
-            bargraph = self.red('-' * graph_width)
+            bargraph = '-' * graph_width
+            if self._is_tty:
+                bargraph = Formatter._red + bargraph + Formatter._normal
 
         return u" {author} | {count} {bargraph}".format(
             author=delta.author.ljust(
@@ -502,22 +494,14 @@ class Formatter(object):
         )
 
     def _format_byte_delta(self, delta):
-        since_bytes = until_bytes = ''
-        if delta.since_locs < delta.until_locs:
-            since_bytes = self.red(delta.since_locs)
-            until_bytes = self.green(delta.until_locs)
-        elif delta.until_locs < delta.since_locs:
-            since_bytes = self.green(delta.since_locs)
-            until_bytes = self.red(delta.until_locs)
-
-        return u" {author} | {count} {since} -> {until} bytes".format(
+        return u" {author} | {count} ({since}->{until}) bytes".format(
             author=delta.author.ljust(
                 self.longest_name - Formatter.term_width(delta.author) +
                 len(delta.author)
             ),
-            count='Bin',
-            since=since_bytes,
-            until=until_bytes,
+            count=str(delta.count).rjust(self.longest_count),
+            since=delta.since_locs,
+            until=delta.until_locs,
         )
 
 
