@@ -366,7 +366,7 @@ class BinaryBlameTicket(BlameTicket):
                 self.bucket[line_author] += 1
 
 
-class Formatter(object):
+class Formatter():
     _CSI = r'['
     _green = _CSI + '32m'
     _red = _CSI + '31m'
