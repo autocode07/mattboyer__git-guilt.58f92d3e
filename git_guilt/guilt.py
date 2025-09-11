@@ -594,7 +594,7 @@ class BinaryDelta(Delta):
         )
 
 
-class PyGuilt(object):
+class PyGuilt():
     '''
     Implements the ownership tracking logic
     '''
