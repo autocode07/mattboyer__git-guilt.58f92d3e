@@ -527,11 +527,6 @@ class Delta(object):
     all files in the repository.
     '''
 
-    def __init__(self, author, since, until):
-        self.author = author
-        self.since_locs = since
-        self.until_locs = until
-
     def __repr__(self):
         return "<Delta \"{author}\": {count} ({since}->{until})>".format(
             author=self.author,
