@@ -224,7 +224,7 @@ class BlameTicket(object):
         self.config_pairs['user.email'] = 'bar@example.com'
 
     def __eq__(self, blame):
-        return (self.bucket is blame.bucket) \
+        return (self.bucket == blame.bucket) \
             and (self.versioned_file == blame.versioned_file) \
             and (self.bucket == blame.bucket)
 
@@ -354,10 +354,6 @@ class BinaryBlameTicket(BlameTicket):
                     return None
                 else:
                     raise ge
-            except ValueError as ve:
-                # Not having any output is actually OK if we have an empty file
-                if 'no output' in str(ve).lower():
-                    return
 
         for line in lines:
             matches = BlameTicket._author_regex.match(line)
@@ -515,7 +511,7 @@ class Formatter(object):
                 self.longest_name - Formatter.term_width(delta.author) +
                 len(delta.author)
             ),
-            count='Bin',
+            count='Bin'.rjust(self.longest_count),
             since=since_bytes,
             until=until_bytes,
         )
