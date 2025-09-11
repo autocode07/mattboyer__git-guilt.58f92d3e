@@ -573,6 +573,7 @@ class Delta(object):
             return False
 
     def __ge__(self, rhs):
+        """TODO: Implement this function"""
         return (self > rhs) or (self == rhs)
 
 
