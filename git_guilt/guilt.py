@@ -450,12 +450,8 @@ class Formatter(object):
                     struct.pack('HHHH', 0, 0, 0, 0)
                 )
             )
-        except IOError:
-            return Formatter._default_width
-
-        if 0 < w:
             return w
-        else:
+        except (OSError, IOError):
             return Formatter._default_width
 
     def show_guilt_stats(self, deltas):
