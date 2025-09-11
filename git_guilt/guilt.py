@@ -224,9 +224,13 @@ class BlameTicket(object):
         self.config_pairs['user.email'] = 'bar@example.com'
 
     def __eq__(self, blame):
-        return (self.bucket is blame.bucket) \
-            and (self.versioned_file == blame.versioned_file) \
-            and (self.bucket == blame.bucket)
+        """TODO: Implement this function"""
+        if not isinstance(blame, BlameTicket):
+            return False
+    
+        return (self.versioned_file == blame.versioned_file and
+                self.args == blame.args and
+                self.config_pairs == blame.config_pairs)
 
     def _format_config(self):
         git_config_params = list()
