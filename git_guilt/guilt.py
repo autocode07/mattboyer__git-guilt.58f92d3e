@@ -394,6 +394,7 @@ class Formatter(object):
             return str(text)
 
     def green(self, text):
+        """TODO: Implement this function"""
         if self._is_tty:
             return ''.join((Formatter._green, str(text), Formatter._normal))
         else:
