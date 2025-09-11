@@ -401,9 +401,9 @@ class Formatter(object):
 
     @property
     def longest_name(self):
-        return len(max(
-            self.all_deltas, key=lambda d: Formatter.term_width(d.author)
-        ).author)
+        if not self.all_deltas:
+            return 0
+        return max(Formatter.term_width(delta.author) for delta in self.all_deltas)
 
     @property
     def longest_count(self):
