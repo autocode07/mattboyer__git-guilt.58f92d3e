@@ -643,7 +643,7 @@ class PyGuilt(object):
     def process_args(self):
         self.args = self.parser.parse_args()
         if not (self.args.since and self.args.until):
-            raise GitError(self.parser.format_usage())
+            raise GitError('Invalid arguments')
 
     def populate_trees(self):
         '''
