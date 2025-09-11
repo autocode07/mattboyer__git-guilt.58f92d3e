@@ -334,30 +334,7 @@ class BinaryBlameTicket(BlameTicket):
         '''
 
         with tempfile.NamedTemporaryFile(delete=True) as temp_file:
-            try:
-                # We need to prepare the gitattributes file
-                temp_file.write(
-                    ("{binary_path} diff=binary_blame".format(
-                        binary_path=self.versioned_file.repo_path
-                    ) + os.linesep).encode('utf_8')
-                )
-                temp_file.flush()
-                self.config_pairs.update({
-                    'core.attributesfile': temp_file.name
-                })
-                lines = self.runner.run_git(
-                    self.blame_args(),
-                    git_env=self.blame_env()
-                )
-            except GitError as ge:
-                if 'no such path ' in str(ge):
-                    return None
-                else:
-                    raise ge
-            except ValueError as ve:
-                # Not having any output is actually OK if we have an empty file
-                if 'no output' in str(ve).lower():
-                    return
+            pass
 
         for line in lines:
             matches = BlameTicket._author_regex.match(line)
