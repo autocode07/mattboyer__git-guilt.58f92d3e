@@ -213,29 +213,10 @@ class BlameTicket(object):
     '''A queued blame. This is a TODO item, really'''
     _author_regex = re.compile(r'^[^(]*\((.*?) \d{4}-\d{2}-\d{2}')
 
-    def __init__(self, bucket, versioned_file, args):
-
-        self.bucket = bucket
-        self.versioned_file = versioned_file
-        self.args = args
-
-        self.config_pairs = dict()
-        self.config_pairs['user.name'] = 'foo'
-        self.config_pairs['user.email'] = 'bar@example.com'
-
     def __eq__(self, blame):
         return (self.bucket is blame.bucket) \
             and (self.versioned_file == blame.versioned_file) \
             and (self.bucket == blame.bucket)
-
-    def _format_config(self):
-        git_config_params = list()
-        for key, value in sorted(self.config_pairs.items()):
-            git_config_params.append("'{config_key}={config_value}'".format(
-                config_key=key,
-                config_value=value
-            ))
-        return ' '.join(git_config_params)
 
     def blame_args(self):
         blame_args = [
@@ -251,12 +232,31 @@ class BlameTicket(object):
             blame_args.append(self.versioned_file.git_revision)
         return blame_args
 
+    def _format_config(self):
+        git_config_params = list()
+        for key, value in sorted(self.config_pairs.items()):
+            git_config_params.append("'{config_key}={config_value}'".format(
+                config_key=key,
+                config_value=value
+            ))
+        return ' '.join(git_config_params)
+
     def blame_env(self):
         environment = dict()
         if self.config_pairs:
             environment['GIT_CONFIG_PARAMETERS'] = self._format_config()
         environment['GIT_CONFIG_NOSYSTEM'] = 'true'
         return environment
+
+    def __init__(self, bucket, versioned_file, args):
+
+        self.bucket = bucket
+        self.versioned_file = versioned_file
+        self.args = args
+
+        self.config_pairs = dict()
+        self.config_pairs['user.name'] = 'foo'
+        self.config_pairs['user.email'] = 'bar@example.com'
 
 
 class TextBlameTicket(BlameTicket):
