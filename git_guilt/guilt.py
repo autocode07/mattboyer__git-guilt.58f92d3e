@@ -223,11 +223,6 @@ class BlameTicket(object):
         self.config_pairs['user.name'] = 'foo'
         self.config_pairs['user.email'] = 'bar@example.com'
 
-    def __eq__(self, blame):
-        return (self.bucket is blame.bucket) \
-            and (self.versioned_file == blame.versioned_file) \
-            and (self.bucket == blame.bucket)
-
     def _format_config(self):
         git_config_params = list()
         for key, value in sorted(self.config_pairs.items()):
