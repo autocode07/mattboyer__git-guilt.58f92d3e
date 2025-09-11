@@ -59,8 +59,12 @@ class GitRunner(object):
 
     def __init__(self):
         self._git_toplevel = None
-        self._get_git_root()
-        self.version = self._get_git_version()
+        try:
+            self._get_git_root()
+        except GitError as ex:
+            # Do something appropriate
+            Formatter.terminal_output(str(ex), sys.stderr)
+            raise SystemExit(4)
 
     def git_supports_binary_diff(self):
         for min_supported, cur in zip(GitRunner._min_binary_ver, self.version):
@@ -629,16 +633,7 @@ class PyGuilt(object):
         self.trees = dict()
 
         # Helper objects
-        try:
-            self.runner = GitRunner()
-        except GitError:
-            # Do something appropriate
-            Formatter.terminal_output(
-                "Could not initialise GitRunner - please run from a "
-                "Git repository.",
-                sys.stderr
-            )
-            raise SystemExit(1)
+        self.runner = GitRunner()
 
     def process_args(self):
         self.args = self.parser.parse_args()

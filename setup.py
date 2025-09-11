@@ -42,22 +42,12 @@ setup(
         'Programming Language :: Python :: 3.4',
     ],
     keywords='git blame guilt',
-    packages=['git_guilt'],
-    include_package_data=True,
-    data_files = [('man/man1', ['docs/man/git-guilt.1'])],
-    install_requires=['argparse'],
+    packages=find_packages(exclude=['test']),
+    data_files = [('man/man1', ['docs/git-guilt.1'])],
+    install_requires=[],
     entry_points={
         'console_scripts': [
-            'git-guilt = git_guilt.guilt:main'
+            'git-guilt = src.guilt:main'
         ]
-    },
-    command_options={
-        'build_sphinx': {
-            'builder': ('foo', 'man'),
-            'build_dir': ('foo', 'docs'),
-            'config_dir': ('foo', 'docs'),
-            'all_files': ('foo', True),
-            'fresh_env': ('foo', True),
-        },
-    },
+    }
 )
