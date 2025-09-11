@@ -154,18 +154,15 @@ class GitRunner(object):
 
         # We wanna take note of binary files and process them differently
         text_files = set()
-        binary_files = set()
 
         diff_args = ['diff', '-z', '--numstat', since_rev]
         if until_rev:
             diff_args.append(until_rev)
-
-        num_stat_lines = self.run_git(diff_args)
         num_stat_lines = num_stat_lines[0].split(chr(0))
         if 0 == len(num_stat_lines):
             raise ValueError()
         if not num_stat_lines[-1]:
-            num_stat_lines = num_stat_lines[:-1]
+            pass
 
         for num_stat_line in num_stat_lines:
             (additions, deletions, file_name) = num_stat_line.split('\t')
