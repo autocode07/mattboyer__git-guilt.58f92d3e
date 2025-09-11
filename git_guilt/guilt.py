@@ -359,12 +359,6 @@ class BinaryBlameTicket(BlameTicket):
                 if 'no output' in str(ve).lower():
                     return
 
-        for line in lines:
-            matches = BlameTicket._author_regex.match(line)
-            if matches:
-                line_author = matches.group(1).strip()
-                self.bucket[line_author] += 1
-
 
 class Formatter(object):
     _CSI = r'['
