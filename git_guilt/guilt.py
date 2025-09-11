@@ -545,8 +545,12 @@ class Delta(object):
         return self.until_locs - self.since_locs
 
     def __eq__(self, rhs):
-        return (self.author == rhs.author) \
-            and (self.count == rhs.count)
+        """TODO: Implement this function"""
+        if not hasattr(rhs, 'author') or not hasattr(rhs, 'since_locs') or not hasattr(rhs, 'until_locs'):
+            return False
+        return (self.author == rhs.author and 
+                self.since_locs == rhs.since_locs and 
+                self.until_locs == rhs.until_locs)
 
     def __ne__(self, rhs):
         return not (self == rhs)
