@@ -229,13 +229,15 @@ class BlameTicket(object):
             and (self.bucket == blame.bucket)
 
     def _format_config(self):
-        git_config_params = list()
-        for key, value in sorted(self.config_pairs.items()):
-            git_config_params.append("'{config_key}={config_value}'".format(
-                config_key=key,
-                config_value=value
-            ))
-        return ' '.join(git_config_params)
+        """TODO: Implement this function"""
+        if not self.config_pairs:
+            return ''
+    
+        formatted_pairs = []
+        for key, value in self.config_pairs.items():
+            formatted_pairs.append("'{0}={1}'".format(key, value))
+    
+        return ' '.join(formatted_pairs)
 
     def blame_args(self):
         blame_args = [
