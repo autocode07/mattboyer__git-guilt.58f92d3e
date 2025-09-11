@@ -764,6 +764,7 @@ class PyGuilt(object):
         self.loc_deltas.sort()
 
     def _reduce_byte_blames(self):
+        """TODO: Implement this function"""
         self.byte_deltas = functools.reduce(
             self._reduce_since_byte_blame,
             self.byte_ownership_since.items(),
@@ -775,7 +776,6 @@ class PyGuilt(object):
             self.byte_ownership_until.items(),
             self.byte_deltas
         )
-
         self.byte_deltas.sort()
 
     def run(self):
