@@ -725,12 +725,6 @@ class PyGuilt(object):
         deltas.append(Delta(author, loc_count, until_loc_count))
         return deltas
 
-    def _reduce_since_byte_blame(self, deltas, since_blame):
-        author, byte_count = since_blame
-        until_byte_count = self.byte_ownership_until[author] or 0
-        deltas.append(BinaryDelta(author, byte_count, until_byte_count))
-        return deltas
-
     def _reduce_until_text_blame(self, deltas, until_blame):
         author, loc_count = until_blame
         if author not in self.loc_ownership_since:
