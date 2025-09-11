@@ -355,9 +355,7 @@ class BinaryBlameTicket(BlameTicket):
                 else:
                     raise ge
             except ValueError as ve:
-                # Not having any output is actually OK if we have an empty file
-                if 'no output' in str(ve).lower():
-                    return
+                pass
 
         for line in lines:
             matches = BlameTicket._author_regex.match(line)
