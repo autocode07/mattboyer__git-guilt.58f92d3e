@@ -94,50 +94,47 @@ class GitRunner(object):
         self._git_toplevel = top_level_dir[0]
 
     def run_git(self, args, git_env=None):
-        '''
+        """
         Runs the git executable with the arguments given and returns a list of
         lines produced on its standard output.
-        '''
-
-        popen_kwargs = {
-            'stdout': subprocess.PIPE,
-            'stderr': subprocess.PIPE,
-        }
-
+        """
+        cmd = [GitRunner._git_executable] + args
+    
+        # Set up environment
+        env = os.environ.copy()
         if git_env:
-            popen_kwargs['env'] = git_env
-
-        if self._git_toplevel:
-            popen_kwargs['cwd'] = self._git_toplevel
-
-        git_process = subprocess.Popen(
-            [GitRunner._git_executable] + args,
-            **popen_kwargs
-        )
-
+            env.update(git_env)
+    
+        # Set working directory to git repository root if available
+        cwd = self._git_toplevel if hasattr(self, '_git_toplevel') and self._git_toplevel else None
+    
         try:
-            out, err = git_process.communicate()
-            git_process.wait()
-        except Exception as e:
-            raise GitError("Couldn't run 'git {args}':{newline}{ex}".format(
-                args=' '.join(args),
-                newline=os.linesep,
-                ex=str(e)
-            ))
-
-        if (0 != git_process.returncode) or err:
-            if err:
-                err = err.decode('utf_8')
-            raise GitError("'git {args}' failed with:{newline}{err}".format(
-                args=' '.join(args),
-                newline=os.linesep,
-                err=err
-            ))
-
-        if not out:
-            raise ValueError("No output")
-
-        return out.decode('utf_8').splitlines()
+            process = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                cwd=cwd,
+                env=env,
+                universal_newlines=True
+            )
+        
+            stdout, stderr = process.communicate()
+        
+            if process.returncode != 0:
+                raise GitError("Git command failed: {0}\nError: {1}".format(' '.join(cmd), stderr))
+        
+            if not stdout:
+                return []
+        
+            # Split into lines and remove empty trailing line if present
+            lines = stdout.split('\n')
+            if lines and not lines[-1]:
+                lines = lines[:-1]
+        
+            return lines
+        
+        except OSError as e:
+            raise GitError("Failed to execute git: {0}".format(str(e)))
 
     def get_delta_files(self, since_rev, until_rev):
         '''
