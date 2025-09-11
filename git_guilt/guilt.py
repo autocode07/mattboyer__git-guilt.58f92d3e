@@ -483,22 +483,31 @@ class Formatter(object):
             return self._format_loc_delta(delta)
 
     def _format_loc_delta(self, delta):
-        bargraph = str()
-
+        # Format the count with proper padding
+        count_str = str(abs(delta.count)).rjust(self.longest_count)
+    
+        # Create the bar graph
         graph_width = self._scale_bargraph(abs(delta.count))
-
+    
         if delta.count > 0:
+            # Additions - use green '+' characters
             bargraph = self.green('+' * graph_width)
         elif delta.count < 0:
+            # Deletions - use red '-' characters  
             bargraph = self.red('-' * graph_width)
-
+        else:
+            # No change
+            bargraph = ''
+    
+        # Format the author name with proper padding
+        author_padded = delta.author.ljust(
+            self.longest_name - Formatter.term_width(delta.author) + len(delta.author)
+        )
+    
         return u" {author} | {count} {bargraph}".format(
-            author=delta.author.ljust(
-                self.longest_name - Formatter.term_width(delta.author) +
-                len(delta.author)
-            ),
-            count=str(delta.count).rjust(self.longest_count),
-            bargraph=bargraph,
+            author=author_padded,
+            count=count_str,
+            bargraph=bargraph
         )
 
     def _format_byte_delta(self, delta):
@@ -595,207 +604,68 @@ class BinaryDelta(Delta):
 
 
 class PyGuilt(object):
-    '''
+    """
     Implements the ownership tracking logic
-    '''
+    """
 
     def __init__(self):
-        self.parser = setup_argparser()
-        self.args = None
-
-        # Job queue for the 'git blame' executions
-        self.blame_jobs = list()
-
-        # Set up ownership buckets for the "since" and "until" revisions
-        # Note: binary and text ownership are fundamentally different (you
-        # can't compare LOCs and individual bytes) and so should be accounted
-        # for separately
-        self.loc_ownership_since = collections.defaultdict(int)
-        self.loc_ownership_until = collections.defaultdict(int)
-
-        self.byte_ownership_since = collections.defaultdict(int)
-        self.byte_ownership_until = collections.defaultdict(int)
-
-        # The relative change in ownership of text file LOCs/binary file byte
-        # for every author. The objects in these lists can be sorted sensibly
-        self.loc_deltas = list()
-        self.byte_deltas = list()
-
-        # Dictionary
-        # - keys are the "since" and "until" Git revision pointers
-        # given on the CLI
-        # - values are sets of relative paths (as unicode strings) for all
-        # regular files present in the repo for that revision
-        self.trees = dict()
-
-        # Helper objects
-        try:
-            self.runner = GitRunner()
-        except GitError:
-            # Do something appropriate
-            Formatter.terminal_output(
-                "Could not initialise GitRunner - please run from a "
-                "Git repository.",
-                sys.stderr
-            )
-            raise SystemExit(1)
+        """TODO: Implement this function"""
+        pass
 
     def process_args(self):
-        self.args = self.parser.parse_args()
-        if not (self.args.since and self.args.until):
-            raise GitError(self.parser.format_usage())
+        """TODO: Implement this function"""
+        pass
 
     def populate_trees(self):
-        '''
+        """
         Populates self.tree with the set of regular files present in the
         version of the repo described by self.args.since and self.args.until
-        '''
-
-        self.trees[self.args.since] = self.runner.populate_tree(
-            self.args.since
-        )
-        self.trees[self.args.until] = self.runner.populate_tree(
-            self.args.until
-        )
+        """
+        """TODO: Implement this function"""
+        pass
 
     def map_blames(self):
-        '''
+        """
         Discovers the set of files that have changed between the Git revision
         pointed to by the `since` CLI arg and the `until` Git revision
 
         For each file, adds a blame ticket to self.blame_jobs of the
         appropriate type (text or binary) for the since and until revision.
-        '''
-
-        text_files, binary_files = self.runner.get_delta_files(
-            self.args.since, self.args.until
-        )
-
-        for repo_path in sorted(text_files):
-            self.blame_jobs.append(
-                TextBlameTicket(
-                    self.runner,
-                    self.loc_ownership_since,
-                    VersionedFile(repo_path, self.args.since),
-                    self.args
-                )
-            )
-
-            self.blame_jobs.append(
-                TextBlameTicket(
-                    self.runner,
-                    self.loc_ownership_until,
-                    VersionedFile(repo_path, self.args.until),
-                    self.args
-                )
-            )
-
-        if self.runner.git_supports_binary_diff():
-            for repo_path in sorted(binary_files):
-                self.blame_jobs.append(
-                    BinaryBlameTicket(
-                        self.runner,
-                        self.byte_ownership_since,
-                        VersionedFile(repo_path, self.args.since),
-                        self.args
-                    )
-                )
-
-                self.blame_jobs.append(
-                    BinaryBlameTicket(
-                        self.runner,
-                        self.byte_ownership_until,
-                        VersionedFile(repo_path, self.args.until),
-                        self.args
-                    )
-                )
-
-        # Process all blame tickets in the self.blame_jobs queue
-        # TODO This should be made parallel
-        for blame in self.blame_jobs:
-            # FIXME This should be moved to the job enqueueing routine -
-            # there's no point having jobs we're not gonna process
-            if blame.versioned_file.repo_path in \
-                    self.trees[blame.versioned_file.git_revision]:
-                blame.process()
+        """
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_since_text_blame(self, deltas, since_blame):
-        author, loc_count = since_blame
-        until_loc_count = self.loc_ownership_until[author] or 0
-        deltas.append(Delta(author, loc_count, until_loc_count))
-        return deltas
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_since_byte_blame(self, deltas, since_blame):
-        author, byte_count = since_blame
-        until_byte_count = self.byte_ownership_until[author] or 0
-        deltas.append(BinaryDelta(author, byte_count, until_byte_count))
-        return deltas
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_until_text_blame(self, deltas, until_blame):
-        author, loc_count = until_blame
-        if author not in self.loc_ownership_since:
-            # We have a new author
-            deltas.append(Delta(author, 0, loc_count))
-        return deltas
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_until_byte_blame(self, deltas, until_blame):
-        author, byte_count = until_blame
-        if author not in self.byte_ownership_since:
-            # We have a new author
-            deltas.append(BinaryDelta(author, 0, byte_count))
-        return deltas
+        """TODO: Implement this function"""
+        pass
 
     def reduce_blames(self):
-        self._reduce_text_blames()
-        self._reduce_byte_blames()
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_text_blames(self):
-        self.loc_deltas = functools.reduce(
-            self._reduce_since_text_blame,
-            self.loc_ownership_since.items(),
-            self.loc_deltas
-        )
-
-        self.loc_deltas = functools.reduce(
-            self._reduce_until_text_blame,
-            self.loc_ownership_until.items(),
-            self.loc_deltas
-        )
-        self.loc_deltas.sort()
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_byte_blames(self):
-        self.byte_deltas = functools.reduce(
-            self._reduce_since_byte_blame,
-            self.byte_ownership_since.items(),
-            self.byte_deltas
-        )
-
-        self.byte_deltas = functools.reduce(
-            self._reduce_until_byte_blame,
-            self.byte_ownership_until.items(),
-            self.byte_deltas
-        )
-
-        self.byte_deltas.sort()
+        """TODO: Implement this function"""
+        pass
 
     def run(self):
-        try:
-            self.process_args()
-        except GitError as ex:
-            Formatter.terminal_output(str(ex), sys.stderr)
-            return 1
-        else:
-            self.populate_trees()
-            self.map_blames()
-            self.reduce_blames()
-
-            formatter = Formatter(self.loc_deltas, self.byte_deltas)
-            formatter.show_guilt_stats(self.loc_deltas)
-            if self.byte_deltas:
-                if self.loc_deltas:
-                    Formatter.terminal_output('---', sys.stdout)
-                formatter.show_guilt_stats(self.byte_deltas)
-            return 0
+        """TODO: Implement this function"""
+        pass
 
 
 def setup_argparser():
