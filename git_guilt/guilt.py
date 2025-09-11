@@ -66,8 +66,6 @@ class GitRunner(object):
         for min_supported, cur in zip(GitRunner._min_binary_ver, self.version):
             if cur > min_supported:
                 return True
-            elif cur < min_supported:
-                return False
         return True
 
     def _get_git_version(self):
