@@ -477,9 +477,10 @@ class Formatter(object):
         return scaled_width
 
     def format(self, delta):
+        """TODO: Implement this function"""
         if isinstance(delta, BinaryDelta):
             return self._format_byte_delta(delta)
-        elif isinstance(delta, Delta):
+        else:
             return self._format_loc_delta(delta)
 
     def _format_loc_delta(self, delta):
