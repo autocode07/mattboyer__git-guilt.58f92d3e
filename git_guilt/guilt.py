@@ -194,9 +194,11 @@ class GitRunner(object):
 
 class VersionedFile(object):
 
-    def __init__(self, path, revision):
-        self.repo_path = path
-        self.git_revision = revision
+    def __repr__(self):
+        return "<VersionedFile {rev}:{path}>".format(
+            rev=self.git_revision,
+            path=self.repo_path
+        )
 
     def __repr__(self):
         return "<VersionedFile {rev}:{path}>".format(
