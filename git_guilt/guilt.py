@@ -659,14 +659,13 @@ class PyGuilt(object):
         )
 
     def map_blames(self):
-        '''
+        """
         Discovers the set of files that have changed between the Git revision
         pointed to by the `since` CLI arg and the `until` Git revision
 
         For each file, adds a blame ticket to self.blame_jobs of the
         appropriate type (text or binary) for the since and until revision.
-        '''
-
+        """
         text_files, binary_files = self.runner.get_delta_files(
             self.args.since, self.args.until
         )
