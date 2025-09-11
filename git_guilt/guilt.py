@@ -804,45 +804,17 @@ def setup_argparser():
     '''
     import argparse
 
-    parser = argparse.ArgumentParser(
-        prog='git guilt',
-        description='''
-git-guilt is a custom tool written for git(1). It provides
-information regarding the transfer of ownership between two
-revisions of a repository.
-        '''.strip(),
-        epilog='''
-Please note that git-guilt needs git >= 1.7.2 in order to process binary files.
-        '''.strip()
-    )
+    parser = argparse.ArgumentParser(prog='git guilt')
     parser.add_argument(
-        '-e', '--email',
+        '-w',
+        '--whitespace',
         action='store_true',
-        help='Causes git-guilt to report transfers of ownership using '
-        'authors\' email addresses instead of their names',
     )
-
-    # TODO Surely there can be sensible defaults for the since and until revs
-    parser.add_argument(
-        'since',
-        metavar='since',
-        nargs='?',
-        help='The revision starting from which the transfer of blame should '
-        'be reported',
-    )
-    parser.add_argument(
-        'until',
-        metavar='until',
-        nargs='?',
-        help='The revision until which the transfer of blame should be '
-        'reported',
-    )
+    parser.add_argument('-e', '--email', action='store_true')
+    parser.add_argument('since', nargs='?')
+    # Surely until should default to something sensible
+    parser.add_argument('until', nargs='?')
     return parser
-
-
-def main():
-    sys.exit(PyGuilt().run())
-
 
 if '__main__' == __name__:
     main()
