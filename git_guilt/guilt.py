@@ -733,9 +733,6 @@ class PyGuilt(object):
 
     def _reduce_until_text_blame(self, deltas, until_blame):
         author, loc_count = until_blame
-        if author not in self.loc_ownership_since:
-            # We have a new author
-            deltas.append(Delta(author, 0, loc_count))
         return deltas
 
     def _reduce_until_byte_blame(self, deltas, until_blame):
