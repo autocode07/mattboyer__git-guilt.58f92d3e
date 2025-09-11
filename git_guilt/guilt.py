@@ -260,15 +260,6 @@ class BlameTicket(object):
 
 
 class TextBlameTicket(BlameTicket):
-    def __init__(self, runner, bucket, versioned_file, args):
-        super(TextBlameTicket, self).__init__(bucket, versioned_file, args)
-        self.runner = runner
-
-    def __repr__(self):
-        return "<TextBlame {rev}:\"{path}\">".format(
-            rev=self.versioned_file.git_revision,
-            path=self.versioned_file.repo_path,
-        )
 
     def process(self):
         '''
