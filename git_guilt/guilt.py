@@ -72,10 +72,7 @@ class GitRunner(object):
 
     def _get_git_version(self):
         def version_string_to_tuple(ver_string):
-            try:
-                return tuple([int(v) for v in ver_string.split('.')])
-            except ValueError:
-                raise GitError("Malformed Git version")
+            pass
 
         raw_version = self.run_git(GitRunner._version_args)
         version_re = re.compile(r'^git version (\d+.\d+.\d+)')
