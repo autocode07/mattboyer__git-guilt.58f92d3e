@@ -260,43 +260,34 @@ class BlameTicket(object):
 
 
 class TextBlameTicket(BlameTicket):
+
     def __init__(self, runner, bucket, versioned_file, args):
+        """TODO: Implement this function"""
         super(TextBlameTicket, self).__init__(bucket, versioned_file, args)
         self.runner = runner
 
     def __repr__(self):
+        """TODO: Implement this function"""
         return "<TextBlame {rev}:\"{path}\">".format(
             rev=self.versioned_file.git_revision,
             path=self.versioned_file.repo_path,
         )
 
     def process(self):
-        '''
+        """
         Updates the bucket with a tally of the ownership of LOCs in this file
-        '''
-
+        """
+        """TODO: Implement this function"""
         try:
             lines = self.runner.run_git(
                 self.blame_args(),
-                git_env=self.blame_env(),
+                git_env=self.blame_env()
             )
         except GitError as ge:
             if 'no such path ' in str(ge):
                 return None
             else:
                 raise ge
-        # It may happen that a binary file isn't marked as such by Git.
-        # When that happens, we'll process any file content that appears in
-        # Git's output (eg. for git-blame) as if it were a text file but there
-        # is no guarantee that the file's bytes will be valid UTF8-encoded
-        # Unicode text.
-        # We should fail gracefully in that event.
-        except UnicodeError:
-            raise GitError(
-                "Invalid text encoding in blame output of {f}. "
-                "This may be caused by a mislabeled binary file.".format(
-                    f=self.versioned_file)
-                )
         except ValueError as ve:
             # Not having any output is actually OK if we have an empty file
             if 'no output' in str(ve).lower():
