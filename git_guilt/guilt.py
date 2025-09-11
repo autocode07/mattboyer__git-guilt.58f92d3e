@@ -167,13 +167,6 @@ class GitRunner(object):
         if not num_stat_lines[-1]:
             num_stat_lines = num_stat_lines[:-1]
 
-        for num_stat_line in num_stat_lines:
-            (additions, deletions, file_name) = num_stat_line.split('\t')
-            if ('-', '-') == (additions, deletions):
-                binary_files.add(file_name)
-            else:
-                text_files.add(file_name)
-
         return (text_files, binary_files)
 
     def populate_tree(self, rev):
