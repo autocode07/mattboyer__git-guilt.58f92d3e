@@ -388,6 +388,7 @@ class Formatter(object):
                     for c in unicode_string])
 
     def red(self, text):
+        """TODO: Implement this function"""
         if self._is_tty:
             return ''.join((Formatter._red, str(text), Formatter._normal))
         else:
