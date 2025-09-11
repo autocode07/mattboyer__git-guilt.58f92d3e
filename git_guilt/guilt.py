@@ -489,8 +489,6 @@ class Formatter(object):
 
         if delta.count > 0:
             bargraph = self.green('+' * graph_width)
-        elif delta.count < 0:
-            bargraph = self.red('-' * graph_width)
 
         return u" {author} | {count} {bargraph}".format(
             author=delta.author.ljust(
