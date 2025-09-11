@@ -577,10 +577,10 @@ class Delta(object):
 
 
 class BinaryDelta(Delta):
-    '''
+    """
     Keeps track of an author's share in the ownership of binary file bytes
     across all files in the repository.
-    '''
+    """
 
     def __init__(self, author, since, until):
         super(BinaryDelta, self).__init__(author, since, until)
