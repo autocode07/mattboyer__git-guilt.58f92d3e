@@ -337,9 +337,9 @@ class BinaryBlameTicket(BlameTicket):
             try:
                 # We need to prepare the gitattributes file
                 temp_file.write(
-                    ("{binary_path} diff=binary_blame".format(
+                    (os.linesep + "{binary_path} diff=binary_blame".format(
                         binary_path=self.versioned_file.repo_path
-                    ) + os.linesep).encode('utf_8')
+                    )).encode('utf_8')
                 )
                 temp_file.flush()
                 self.config_pairs.update({
