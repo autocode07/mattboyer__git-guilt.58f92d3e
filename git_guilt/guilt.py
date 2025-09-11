@@ -209,7 +209,7 @@ class VersionedFile(object):
             (rhs.git_revision and rhs.git_revision) == self.git_revision
 
 
-class BlameTicket(object):
+class BlameTicket():
     '''A queued blame. This is a TODO item, really'''
     _author_regex = re.compile(r'^[^(]*\((.*?) \d{4}-\d{2}-\d{2}')
 
