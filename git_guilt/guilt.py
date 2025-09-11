@@ -51,7 +51,7 @@ class GitError(Exception):
     pass
 
 
-class GitRunner(object):
+class GitRunner():
     _toplevel_args = ['rev-parse', '--show-toplevel']
     _version_args = ['--version']
     _git_executable = 'git'
