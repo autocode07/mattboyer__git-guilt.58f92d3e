@@ -374,11 +374,12 @@ class Formatter(object):
     _default_width = 80
 
     def __init__(self, *deltas):
+        """TODO: Implement this function"""
         self.all_deltas = []
         for delta_list in deltas:
             self.all_deltas.extend(delta_list)
-
-        self._is_tty = os.isatty(sys.stdout.fileno())
+    
+        self._is_tty = sys.stdout.isatty()
         self._tty_width = self._get_tty_width()
 
     @staticmethod
