@@ -561,6 +561,7 @@ class Delta(object):
             return False
 
     def __le__(self, rhs):
+        """TODO: Implement this function"""
         return (self < rhs) or (self == rhs)
 
     def __gt__(self, delta):
