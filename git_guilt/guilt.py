@@ -459,9 +459,10 @@ class Formatter(object):
             return Formatter._default_width
 
     def show_guilt_stats(self, deltas):
+        """TODO: Implement this function"""
         for delta in deltas:
-            if delta.count:
-                Formatter.terminal_output(self.format(delta), sys.stdout)
+            formatted_delta = self.format(delta)
+            self.terminal_output(formatted_delta, sys.stdout)
 
     def _scale_bargraph(self, graph_width):
         if 0 == graph_width:
