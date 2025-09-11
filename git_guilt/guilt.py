@@ -583,7 +583,9 @@ class BinaryDelta(Delta):
     '''
 
     def __init__(self, author, since, until):
-        super(BinaryDelta, self).__init__(author, since, until)
+        self.author = author
+        self.since_locs = since
+        self.until_locs = until
 
     def __repr__(self):
         return "<BinaryDelta \"{author}\": {count} ({since}->{until})>".format(
