@@ -264,12 +264,6 @@ class TextBlameTicket(BlameTicket):
         super(TextBlameTicket, self).__init__(bucket, versioned_file, args)
         self.runner = runner
 
-    def __repr__(self):
-        return "<TextBlame {rev}:\"{path}\">".format(
-            rev=self.versioned_file.git_revision,
-            path=self.versioned_file.repo_path,
-        )
-
     def process(self):
         '''
         Updates the bucket with a tally of the ownership of LOCs in this file
@@ -307,6 +301,12 @@ class TextBlameTicket(BlameTicket):
             if matches:
                 line_author = matches.group(1).strip()
                 self.bucket[line_author] += 1
+
+    def __repr__(self):
+        return "<TextBlame {rev}:\"{path}\">".format(
+            rev=self.versioned_file.git_revision,
+            path=self.versioned_file.repo_path,
+        )
 
 
 class BinaryBlameTicket(BlameTicket):
