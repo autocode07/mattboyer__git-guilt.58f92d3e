@@ -210,53 +210,44 @@ class VersionedFile(object):
 
 
 class BlameTicket(object):
-    '''A queued blame. This is a TODO item, really'''
-    _author_regex = re.compile(r'^[^(]*\((.*?) \d{4}-\d{2}-\d{2}')
+    """A queued blame. This is a TODO item, really"""
+    _author_regex = re.compile('^[^(]*\\((.*?) \\d{4}-\\d{2}-\\d{2}')
 
     def __init__(self, bucket, versioned_file, args):
-
+        """TODO: Implement this function"""
         self.bucket = bucket
         self.versioned_file = versioned_file
         self.args = args
-
-        self.config_pairs = dict()
-        self.config_pairs['user.name'] = 'foo'
-        self.config_pairs['user.email'] = 'bar@example.com'
+        self.config_pairs = {}
 
     def __eq__(self, blame):
-        return (self.bucket is blame.bucket) \
-            and (self.versioned_file == blame.versioned_file) \
-            and (self.bucket == blame.bucket)
+        """TODO: Implement this function"""
+        return self.versioned_file == blame.versioned_file
 
     def _format_config(self):
-        git_config_params = list()
-        for key, value in sorted(self.config_pairs.items()):
-            git_config_params.append("'{config_key}={config_value}'".format(
-                config_key=key,
-                config_value=value
-            ))
-        return ' '.join(git_config_params)
+        """TODO: Implement this function"""
+        formatted_config = []
+        for key, value in self.config_pairs.items():
+            formatted_config.extend(['-c', '{}={}'.format(key, value)])
+        return formatted_config
 
     def blame_args(self):
-        blame_args = [
-            'blame',
-            '--encoding=utf-8',
-            '--',
-            self.versioned_file.repo_path
-        ]
-
-        if self.args.email:
-            blame_args.insert(1, '--show-email')
-        if self.versioned_file.git_revision:
-            blame_args.append(self.versioned_file.git_revision)
-        return blame_args
+        """TODO: Implement this function"""
+        args = ['blame', '--line-porcelain']
+        args.extend(self._format_config())
+        args.extend([self.versioned_file.git_revision, '--', self.versioned_file.repo_path])
+        return args
 
     def blame_env(self):
-        environment = dict()
-        if self.config_pairs:
-            environment['GIT_CONFIG_PARAMETERS'] = self._format_config()
-        environment['GIT_CONFIG_NOSYSTEM'] = 'true'
-        return environment
+        """TODO: Implement this function"""
+        env = os.environ.copy()
+        for key, value in self.config_pairs.items():
+            env_key = 'GIT_CONFIG_PARAMETERS'
+            if env_key in env:
+                env[env_key] += " '{}={}'".format(key, value)
+            else:
+                env[env_key] = "'{}={}'".format(key, value)
+        return env
 
 
 class TextBlameTicket(BlameTicket):
@@ -367,157 +358,185 @@ class BinaryBlameTicket(BlameTicket):
 
 
 class Formatter(object):
-    _CSI = r'['
+    _CSI = '\x1b['
     _green = _CSI + '32m'
     _red = _CSI + '31m'
     _normal = _CSI + '0m'
     _default_width = 80
 
     def __init__(self, *deltas):
-        self.all_deltas = []
-        for delta_list in deltas:
-            self.all_deltas.extend(delta_list)
-
-        self._is_tty = os.isatty(sys.stdout.fileno())
-        self._tty_width = self._get_tty_width()
+        """Initialize formatter with delta collections"""
+        self.deltas = []
+        for delta_collection in deltas:
+            self.deltas.extend(delta_collection)
+        
+        # Calculate terminal width
+        try:
+            self.terminal_width = self._get_tty_width()
+        except:
+            self.terminal_width = self._default_width
 
     @staticmethod
     def term_width(unicode_string):
-        wide = 'WF'
-        return sum([2 if unicodedata.east_asian_width(c) in wide else 1
-                    for c in unicode_string])
+        """Calculate the terminal width of a unicode string"""
+        width = 0
+        for char in unicode_string:
+            # Get the width of each character
+            if unicodedata.east_asian_width(char) in ('F', 'W'):
+                width += 2
+            else:
+                width += 1
+        return width
 
     def red(self, text):
-        if self._is_tty:
-            return ''.join((Formatter._red, str(text), Formatter._normal))
-        else:
-            return str(text)
+        """Return text colored red"""
+        return self._red + text + self._normal
 
     def green(self, text):
-        if self._is_tty:
-            return ''.join((Formatter._green, str(text), Formatter._normal))
-        else:
-            return str(text)
+        """Return text colored green"""
+        return self._green + text + self._normal
 
     @property
     def longest_name(self):
-        return len(max(
-            self.all_deltas, key=lambda d: Formatter.term_width(d.author)
-        ).author)
+        """Find the longest author name in all deltas"""
+        if not self.deltas:
+            return 0
+        return max(self.term_width(delta.author) for delta in self.deltas)
 
     @property
     def longest_count(self):
-        return len(str(max(
-            [d for d in self.all_deltas if not isinstance(d, BinaryDelta)],
-            key=lambda d: len(str(d.count))
-        ).count))
+        """Find the longest count string in all deltas"""
+        if not self.deltas:
+            return 0
+        return max(len(str(abs(delta.count))) for delta in self.deltas)
 
     @property
     def longest_bargraph(self):
-        return abs(max(
-            [d for d in self.all_deltas if not isinstance(d, BinaryDelta)],
-            key=lambda d: abs(d.count)
-        ).count)
+        """Calculate the longest possible bargraph width"""
+        return self.bargraph_max_width
 
     @property
     def bargraph_max_width(self):
-        return self._tty_width - (5 + self.longest_name + self.longest_count)
+        """Calculate maximum width available for bargraph"""
+        # Terminal width minus space for name, count, and padding
+        reserved_space = self.longest_name + self.longest_count + 6  # spaces and symbols
+        return max(10, self.terminal_width - reserved_space)
 
     @staticmethod
     def terminal_output(content, stream):
-        if 2 == sys.version_info[0]:
-            # TODO We need to do The Right Thing wrt. terminal encoding. It's
-            # not necessarily going to be UTF-8!
-            print(content.encode('utf_8'), file=stream)
-        elif 3 == sys.version_info[0]:
-            assert isinstance(content, str)
-            # Python3 stdout/stderr file-like objects implement TextIOWrapper,
-            # meaning that they expect to output native unicode strings - the
-            # sys.stdout/sys.stderr objects carry their own encoding
-            # information
-            print(content, file=stream)
+        """Output content to the specified stream"""
+        print(content, file=stream)
 
     def _get_tty_width(self):
-        if not self._is_tty:
-            return Formatter._default_width
-
+        """Get terminal width using termios"""
         try:
-            (_, w, _, _) = struct.unpack(
-                'HHHH',
-                fcntl.ioctl(
-                    sys.stdout.fileno(),
-                    termios.TIOCGWINSZ,
-                    struct.pack('HHHH', 0, 0, 0, 0)
-                )
-            )
-        except IOError:
-            return Formatter._default_width
-
-        if 0 < w:
-            return w
-        else:
-            return Formatter._default_width
+            # Get terminal size
+            s = struct.pack('HHHH', 0, 0, 0, 0)
+            t = fcntl.ioctl(sys.stdout.fileno(), termios.TIOCGWINSZ, s)
+            rows, cols, _, _ = struct.unpack('HHHH', t)
+            return cols
+        except:
+            return self._default_width
 
     def show_guilt_stats(self, deltas):
+        """Display formatted statistics for the given deltas"""
+        if not deltas:
+            return
+        
         for delta in deltas:
-            if delta.count:
-                Formatter.terminal_output(self.format(delta), sys.stdout)
+            formatted_line = self.format(delta)
+            self.terminal_output(formatted_line, sys.stdout)
 
     def _scale_bargraph(self, graph_width):
-        if 0 == graph_width:
-            return 0
-
-        if self.longest_bargraph <= self.bargraph_max_width:
-            return graph_width
-
-        scaled_width = 1 + \
-            int(graph_width * (self.bargraph_max_width - 1) /
-                self.longest_bargraph)
-
-        return scaled_width
+        """Scale bargraph based on maximum count and available width"""
+        if not self.deltas:
+            return 1.0
+        
+        max_count = max(abs(delta.count) for delta in self.deltas)
+        if max_count == 0:
+            return 1.0
+        
+        return float(graph_width) / float(max_count)
 
     def format(self, delta):
+        """Format a delta for display"""
         if isinstance(delta, BinaryDelta):
             return self._format_byte_delta(delta)
-        elif isinstance(delta, Delta):
+        else:
             return self._format_loc_delta(delta)
 
     def _format_loc_delta(self, delta):
-        bargraph = str()
-
-        graph_width = self._scale_bargraph(abs(delta.count))
-
+        """Format a line-of-code delta"""
+        # Create the bargraph
+        scale = self._scale_bargraph(self.bargraph_max_width)
+        bar_length = int(abs(delta.count) * scale)
+        
         if delta.count > 0:
-            bargraph = self.green('+' * graph_width)
+            # Positive change (additions) - green
+            bar = '+' * bar_length
+            colored_bar = self.green(bar)
+            count_str = '+' + str(delta.count)
+            colored_count = self.green(count_str)
         elif delta.count < 0:
-            bargraph = self.red('-' * graph_width)
-
-        return u" {author} | {count} {bargraph}".format(
-            author=delta.author.ljust(
-                self.longest_name - Formatter.term_width(delta.author) +
-                len(delta.author)
-            ),
-            count=str(delta.count).rjust(self.longest_count),
-            bargraph=bargraph,
+            # Negative change (deletions) - red  
+            bar = '-' * bar_length
+            colored_bar = self.red(bar)
+            count_str = str(delta.count)
+            colored_count = self.red(count_str)
+        else:
+            # No change
+            bar = ''
+            colored_bar = ''
+            count_str = '0'
+            colored_count = count_str
+        
+        # Format: "author | count bar"
+        padding = ' ' * (self.longest_name - self.term_width(delta.author))
+        count_padding = ' ' * (self.longest_count - len(count_str.lstrip('+')))
+        
+        return "{author}{padding} |{count_padding}{colored_count} {colored_bar}".format(
+            author=delta.author,
+            padding=padding,
+            count_padding=count_padding,
+            colored_count=colored_count,
+            colored_bar=colored_bar
         )
 
     def _format_byte_delta(self, delta):
-        since_bytes = until_bytes = ''
-        if delta.since_locs < delta.until_locs:
-            since_bytes = self.red(delta.since_locs)
-            until_bytes = self.green(delta.until_locs)
-        elif delta.until_locs < delta.since_locs:
-            since_bytes = self.green(delta.since_locs)
-            until_bytes = self.red(delta.until_locs)
-
-        return u" {author} | {count} {since} -> {until} bytes".format(
-            author=delta.author.ljust(
-                self.longest_name - Formatter.term_width(delta.author) +
-                len(delta.author)
-            ),
-            count='Bin',
-            since=since_bytes,
-            until=until_bytes,
+        """Format a binary byte delta"""
+        # Similar to LOC formatting but for bytes
+        scale = self._scale_bargraph(self.bargraph_max_width)
+        bar_length = int(abs(delta.count) * scale)
+        
+        if delta.count > 0:
+            # Positive change (additions) - green
+            bar = '+' * bar_length
+            colored_bar = self.green(bar)
+            count_str = '+' + str(delta.count)
+            colored_count = self.green(count_str)
+        elif delta.count < 0:
+            # Negative change (deletions) - red
+            bar = '-' * bar_length
+            colored_bar = self.red(bar)
+            count_str = str(delta.count)
+            colored_count = self.red(count_str)
+        else:
+            # No change
+            bar = ''
+            colored_bar = ''
+            count_str = '0'
+            colored_count = count_str
+        
+        # Format: "author | count bar"
+        padding = ' ' * (self.longest_name - self.term_width(delta.author))
+        count_padding = ' ' * (self.longest_count - len(count_str.lstrip('+')))
+        
+        return "{author}{padding} |{count_padding}{colored_count} {colored_bar}".format(
+            author=delta.author,
+            padding=padding,
+            count_padding=count_padding,
+            colored_count=colored_count,
+            colored_bar=colored_bar
         )
 
 
@@ -577,10 +596,10 @@ class Delta(object):
 
 
 class BinaryDelta(Delta):
-    '''
+    """
     Keeps track of an author's share in the ownership of binary file bytes
     across all files in the repository.
-    '''
+    """
 
     def __init__(self, author, since, until):
         super(BinaryDelta, self).__init__(author, since, until)
