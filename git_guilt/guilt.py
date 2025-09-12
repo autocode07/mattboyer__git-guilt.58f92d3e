@@ -210,53 +210,44 @@ class VersionedFile(object):
 
 
 class BlameTicket(object):
-    '''A queued blame. This is a TODO item, really'''
-    _author_regex = re.compile(r'^[^(]*\((.*?) \d{4}-\d{2}-\d{2}')
+    """A queued blame. This is a TODO item, really"""
+    _author_regex = re.compile('^[^(]*\\((.*?) \\d{4}-\\d{2}-\\d{2}')
 
     def __init__(self, bucket, versioned_file, args):
-
+        """TODO: Implement this function"""
         self.bucket = bucket
         self.versioned_file = versioned_file
         self.args = args
-
-        self.config_pairs = dict()
-        self.config_pairs['user.name'] = 'foo'
-        self.config_pairs['user.email'] = 'bar@example.com'
+        self.config_pairs = {}
 
     def __eq__(self, blame):
-        return (self.bucket is blame.bucket) \
-            and (self.versioned_file == blame.versioned_file) \
-            and (self.bucket == blame.bucket)
+        """TODO: Implement this function"""
+        return self.versioned_file == blame.versioned_file
 
     def _format_config(self):
-        git_config_params = list()
-        for key, value in sorted(self.config_pairs.items()):
-            git_config_params.append("'{config_key}={config_value}'".format(
-                config_key=key,
-                config_value=value
-            ))
-        return ' '.join(git_config_params)
+        """TODO: Implement this function"""
+        formatted_config = []
+        for key, value in self.config_pairs.items():
+            formatted_config.extend(['-c', '{}={}'.format(key, value)])
+        return formatted_config
 
     def blame_args(self):
-        blame_args = [
-            'blame',
-            '--encoding=utf-8',
-            '--',
-            self.versioned_file.repo_path
-        ]
-
-        if self.args.email:
-            blame_args.insert(1, '--show-email')
-        if self.versioned_file.git_revision:
-            blame_args.append(self.versioned_file.git_revision)
-        return blame_args
+        """TODO: Implement this function"""
+        args = ['blame', '--line-porcelain']
+        args.extend(self._format_config())
+        args.extend([self.versioned_file.git_revision, '--', self.versioned_file.repo_path])
+        return args
 
     def blame_env(self):
-        environment = dict()
-        if self.config_pairs:
-            environment['GIT_CONFIG_PARAMETERS'] = self._format_config()
-        environment['GIT_CONFIG_NOSYSTEM'] = 'true'
-        return environment
+        """TODO: Implement this function"""
+        env = os.environ.copy()
+        for key, value in self.config_pairs.items():
+            env_key = 'GIT_CONFIG_PARAMETERS'
+            if env_key in env:
+                env[env_key] += " '{}={}'".format(key, value)
+            else:
+                env[env_key] = "'{}={}'".format(key, value)
+        return env
 
 
 class TextBlameTicket(BlameTicket):
@@ -577,10 +568,10 @@ class Delta(object):
 
 
 class BinaryDelta(Delta):
-    '''
+    """
     Keeps track of an author's share in the ownership of binary file bytes
     across all files in the repository.
-    '''
+    """
 
     def __init__(self, author, since, until):
         super(BinaryDelta, self).__init__(author, since, until)
