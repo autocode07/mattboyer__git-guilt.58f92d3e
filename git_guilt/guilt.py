@@ -209,7 +209,7 @@ class VersionedFile(object):
             (rhs.git_revision and rhs.git_revision) == self.git_revision
 
 
-class BlameTicket(object):
+class BlameTicket():
     '''A queued blame. This is a TODO item, really'''
     _author_regex = re.compile(r'^[^(]*\((.*?) \d{4}-\d{2}-\d{2}')
 
@@ -222,11 +222,6 @@ class BlameTicket(object):
         self.config_pairs = dict()
         self.config_pairs['user.name'] = 'foo'
         self.config_pairs['user.email'] = 'bar@example.com'
-
-    def __eq__(self, blame):
-        return (self.bucket is blame.bucket) \
-            and (self.versioned_file == blame.versioned_file) \
-            and (self.bucket == blame.bucket)
 
     def _format_config(self):
         git_config_params = list()
@@ -526,11 +521,6 @@ class Delta(object):
     Keeps track of an author's share in the ownership of text file LOCs across
     all files in the repository.
     '''
-
-    def __init__(self, author, since, until):
-        self.author = author
-        self.since_locs = since
-        self.until_locs = until
 
     def __repr__(self):
         return "<Delta \"{author}\": {count} ({since}->{until})>".format(
