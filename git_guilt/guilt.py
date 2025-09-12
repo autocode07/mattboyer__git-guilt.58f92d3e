@@ -209,7 +209,7 @@ class VersionedFile(object):
             (rhs.git_revision and rhs.git_revision) == self.git_revision
 
 
-class BlameTicket(object):
+class BlameTicket():
     '''A queued blame. This is a TODO item, really'''
     _author_regex = re.compile(r'^[^(]*\((.*?) \d{4}-\d{2}-\d{2}')
 
@@ -222,11 +222,6 @@ class BlameTicket(object):
         self.config_pairs = dict()
         self.config_pairs['user.name'] = 'foo'
         self.config_pairs['user.email'] = 'bar@example.com'
-
-    def __eq__(self, blame):
-        return (self.bucket is blame.bucket) \
-            and (self.versioned_file == blame.versioned_file) \
-            and (self.bucket == blame.bucket)
 
     def _format_config(self):
         git_config_params = list()
