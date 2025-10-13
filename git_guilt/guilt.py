@@ -413,13 +413,6 @@ class Formatter(object):
         ).count))
 
     @property
-    def longest_bargraph(self):
-        return abs(max(
-            [d for d in self.all_deltas if not isinstance(d, BinaryDelta)],
-            key=lambda d: abs(d.count)
-        ).count)
-
-    @property
     def bargraph_max_width(self):
         return self._tty_width - (5 + self.longest_name + self.longest_count)
 
