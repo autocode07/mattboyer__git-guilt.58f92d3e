@@ -205,8 +205,8 @@ class VersionedFile(object):
         )
 
     def __eq__(self, rhs):
-        return (rhs.repo_path and rhs.repo_path) == self.repo_path and \
-            (rhs.git_revision and rhs.git_revision) == self.git_revision
+        return (self.repo_path == rhs.repo_path and 
+                self.git_revision == rhs.git_revision)
 
 
 class BlameTicket(object):
