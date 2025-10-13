@@ -600,45 +600,8 @@ class PyGuilt(object):
     '''
 
     def __init__(self):
-        self.parser = setup_argparser()
-        self.args = None
-
-        # Job queue for the 'git blame' executions
-        self.blame_jobs = list()
-
-        # Set up ownership buckets for the "since" and "until" revisions
-        # Note: binary and text ownership are fundamentally different (you
-        # can't compare LOCs and individual bytes) and so should be accounted
-        # for separately
-        self.loc_ownership_since = collections.defaultdict(int)
-        self.loc_ownership_until = collections.defaultdict(int)
-
-        self.byte_ownership_since = collections.defaultdict(int)
-        self.byte_ownership_until = collections.defaultdict(int)
-
-        # The relative change in ownership of text file LOCs/binary file byte
-        # for every author. The objects in these lists can be sorted sensibly
-        self.loc_deltas = list()
-        self.byte_deltas = list()
-
-        # Dictionary
-        # - keys are the "since" and "until" Git revision pointers
-        # given on the CLI
-        # - values are sets of relative paths (as unicode strings) for all
-        # regular files present in the repo for that revision
-        self.trees = dict()
-
-        # Helper objects
-        try:
-            self.runner = GitRunner()
-        except GitError:
-            # Do something appropriate
-            Formatter.terminal_output(
-                "Could not initialise GitRunner - please run from a "
-                "Git repository.",
-                sys.stderr
-            )
-            raise SystemExit(1)
+        """TODO: Implement this function"""
+        pass
 
     def process_args(self):
         self.args = self.parser.parse_args()
