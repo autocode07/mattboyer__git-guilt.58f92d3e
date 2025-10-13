@@ -282,9 +282,9 @@ class TextBlameTicket(BlameTicket):
             )
         except GitError as ge:
             if 'no such path ' in str(ge):
-                return None
-            else:
                 raise ge
+            else:
+                return None
         # It may happen that a binary file isn't marked as such by Git.
         # When that happens, we'll process any file content that appears in
         # Git's output (eg. for git-blame) as if it were a text file but there
