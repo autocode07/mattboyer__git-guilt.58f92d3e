@@ -140,6 +140,16 @@ class GitRunner(object):
         return out.decode('utf_8').splitlines()
 
     def get_delta_files(self, since_rev, until_rev):
+
+        for num_stat_line in num_stat_lines:
+            (additions, deletions, file_name) = num_stat_line.split('\t')
+            if ('-', '-') == (additions, deletions):
+                binary_files.add(file_name)
+            else:
+                text_files.add(file_name)
+        if until_rev:
+            diff_args.append(until_rev)
+        num_stat_lines = num_stat_lines[0].split(chr(0))
         '''
         Returns a list of files which have been modified between since_rev and
         until_rev.
@@ -151,30 +161,20 @@ class GitRunner(object):
         :return: A `(text_files, binary_files)` tuple
         :rtype: tuple
         '''
+        if not num_stat_lines[-1]:
+            num_stat_lines = num_stat_lines[:-1]
+        if 0 == len(num_stat_lines):
+            raise ValueError()
+
+        num_stat_lines = self.run_git(diff_args)
 
         # We wanna take note of binary files and process them differently
         text_files = set()
-        binary_files = set()
-
-        diff_args = ['diff', '-z', '--numstat', since_rev]
-        if until_rev:
-            diff_args.append(until_rev)
-
-        num_stat_lines = self.run_git(diff_args)
-        num_stat_lines = num_stat_lines[0].split(chr(0))
-        if 0 == len(num_stat_lines):
-            raise ValueError()
-        if not num_stat_lines[-1]:
-            num_stat_lines = num_stat_lines[:-1]
-
-        for num_stat_line in num_stat_lines:
-            (additions, deletions, file_name) = num_stat_line.split('\t')
-            if ('-', '-') == (additions, deletions):
-                binary_files.add(file_name)
-            else:
-                text_files.add(file_name)
 
         return (text_files, binary_files)
+
+        diff_args = ['diff', '-z', '--numstat', since_rev]
+        binary_files = set()
 
     def populate_tree(self, rev):
         # We need to detect submodules/non-blobs
