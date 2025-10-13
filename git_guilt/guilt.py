@@ -213,6 +213,22 @@ class BlameTicket(object):
     '''A queued blame. This is a TODO item, really'''
     _author_regex = re.compile(r'^[^(]*\((.*?) \d{4}-\d{2}-\d{2}')
 
+    def blame_env(self):
+        environment = dict()
+        if self.config_pairs:
+            environment['GIT_CONFIG_PARAMETERS'] = self._format_config()
+        environment['GIT_CONFIG_NOSYSTEM'] = 'true'
+        return environment
+
+    def _format_config(self):
+        git_config_params = list()
+        for key, value in sorted(self.config_pairs.items()):
+            git_config_params.append("'{config_key}={config_value}'".format(
+                config_key=key,
+                config_value=value
+            ))
+        return ' '.join(git_config_params)
+
     def __init__(self, bucket, versioned_file, args):
 
         self.bucket = bucket
@@ -228,15 +244,6 @@ class BlameTicket(object):
             and (self.versioned_file == blame.versioned_file) \
             and (self.bucket == blame.bucket)
 
-    def _format_config(self):
-        git_config_params = list()
-        for key, value in sorted(self.config_pairs.items()):
-            git_config_params.append("'{config_key}={config_value}'".format(
-                config_key=key,
-                config_value=value
-            ))
-        return ' '.join(git_config_params)
-
     def blame_args(self):
         blame_args = [
             'blame',
@@ -250,13 +257,6 @@ class BlameTicket(object):
         if self.versioned_file.git_revision:
             blame_args.append(self.versioned_file.git_revision)
         return blame_args
-
-    def blame_env(self):
-        environment = dict()
-        if self.config_pairs:
-            environment['GIT_CONFIG_PARAMETERS'] = self._format_config()
-        environment['GIT_CONFIG_NOSYSTEM'] = 'true'
-        return environment
 
 
 class TextBlameTicket(BlameTicket):
