@@ -560,9 +560,6 @@ class Delta(object):
         else:
             return False
 
-    def __le__(self, rhs):
-        return (self < rhs) or (self == rhs)
-
     def __gt__(self, delta):
         if self.count < delta.count:
             return True
