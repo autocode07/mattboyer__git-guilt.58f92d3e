@@ -494,7 +494,7 @@ class Formatter(object):
 
         return u" {author} | {count} {bargraph}".format(
             author=delta.author.ljust(
-                self.longest_name - Formatter.term_width(delta.author) +
+                Formatter.term_width(delta.author) - self.longest_name +
                 len(delta.author)
             ),
             count=str(delta.count).rjust(self.longest_count),
