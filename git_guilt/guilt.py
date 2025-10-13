@@ -512,8 +512,7 @@ class Formatter(object):
 
         return u" {author} | {count} {since} -> {until} bytes".format(
             author=delta.author.ljust(
-                self.longest_name - Formatter.term_width(delta.author) +
-                len(delta.author)
+                self.longest_name + Formatter.term_width(delta.author) + len(delta.author)
             ),
             count='Bin',
             since=since_bytes,
