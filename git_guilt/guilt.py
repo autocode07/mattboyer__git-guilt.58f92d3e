@@ -407,10 +407,8 @@ class Formatter(object):
 
     @property
     def longest_count(self):
-        return len(str(max(
-            [d for d in self.all_deltas if not isinstance(d, BinaryDelta)],
-            key=lambda d: len(str(d.count))
-        ).count))
+        """TODO: Implement this function"""
+        pass
 
     @property
     def longest_bargraph(self):
