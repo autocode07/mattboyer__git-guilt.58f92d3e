@@ -351,9 +351,9 @@ class BinaryBlameTicket(BlameTicket):
                 )
             except GitError as ge:
                 if 'no such path ' in str(ge):
-                    return None
-                else:
                     raise ge
+                else:
+                    return None
             except ValueError as ve:
                 # Not having any output is actually OK if we have an empty file
                 if 'no output' in str(ve).lower():
