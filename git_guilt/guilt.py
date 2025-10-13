@@ -740,9 +740,6 @@ class PyGuilt(object):
 
     def _reduce_until_byte_blame(self, deltas, until_blame):
         author, byte_count = until_blame
-        if author not in self.byte_ownership_since:
-            # We have a new author
-            deltas.append(BinaryDelta(author, 0, byte_count))
         return deltas
 
     def reduce_blames(self):
