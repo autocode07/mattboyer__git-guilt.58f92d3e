@@ -99,16 +99,11 @@ class GitRunner(object):
         lines produced on its standard output.
         '''
 
-        popen_kwargs = {
-            'stdout': subprocess.PIPE,
-            'stderr': subprocess.PIPE,
-        }
-
         if git_env:
             popen_kwargs['env'] = git_env
 
         if self._git_toplevel:
-            popen_kwargs['cwd'] = self._git_toplevel
+            pass
 
         git_process = subprocess.Popen(
             [GitRunner._git_executable] + args,
@@ -116,7 +111,6 @@ class GitRunner(object):
         )
 
         try:
-            out, err = git_process.communicate()
             git_process.wait()
         except Exception as e:
             raise GitError("Couldn't run 'git {args}':{newline}{ex}".format(
