@@ -527,26 +527,23 @@ class Delta(object):
     all files in the repository.
     '''
 
+    def __eq__(self, rhs):
+        return (self.author == rhs.author) \
+            and (self.count == rhs.count)
+
     def __init__(self, author, since, until):
         self.author = author
         self.since_locs = since
         self.until_locs = until
 
-    def __repr__(self):
-        return "<Delta \"{author}\": {count} ({since}->{until})>".format(
-            author=self.author,
-            count=self.count,
-            since=self.since_locs,
-            until=self.until_locs,
-        )
-
-    @property
-    def count(self):
-        return self.until_locs - self.since_locs
-
-    def __eq__(self, rhs):
-        return (self.author == rhs.author) \
-            and (self.count == rhs.count)
+    def __gt__(self, delta):
+        if self.count < delta.count:
+            return True
+        elif self.count == delta.count:
+            # Compare the authors' names
+            return self.author > delta.author
+        else:
+            return False
 
     def __ne__(self, rhs):
         return not (self == rhs)
@@ -560,20 +557,23 @@ class Delta(object):
         else:
             return False
 
-    def __le__(self, rhs):
-        return (self < rhs) or (self == rhs)
-
-    def __gt__(self, delta):
-        if self.count < delta.count:
-            return True
-        elif self.count == delta.count:
-            # Compare the authors' names
-            return self.author > delta.author
-        else:
-            return False
-
     def __ge__(self, rhs):
         return (self > rhs) or (self == rhs)
+
+    def __repr__(self):
+        return "<Delta \"{author}\": {count} ({since}->{until})>".format(
+            author=self.author,
+            count=self.count,
+            since=self.since_locs,
+            until=self.until_locs,
+        )
+
+    @property
+    def count(self):
+        return self.until_locs - self.since_locs
+
+    def __le__(self, rhs):
+        return (self < rhs) or (self == rhs)
 
 
 class BinaryDelta(Delta):
