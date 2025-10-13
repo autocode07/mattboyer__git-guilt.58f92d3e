@@ -599,6 +599,57 @@ class PyGuilt(object):
     Implements the ownership tracking logic
     '''
 
+    def _reduce_text_blames(self):
+        self.loc_deltas = functools.reduce(
+            self._reduce_since_text_blame,
+            self.loc_ownership_since.items(),
+            self.loc_deltas
+        )
+
+        self.loc_deltas = functools.reduce(
+            self._reduce_until_text_blame,
+            self.loc_ownership_until.items(),
+            self.loc_deltas
+        )
+        self.loc_deltas.sort()
+
+    def _reduce_until_text_blame(self, deltas, until_blame):
+        author, loc_count = until_blame
+        if author not in self.loc_ownership_since:
+            # We have a new author
+            deltas.append(Delta(author, 0, loc_count))
+        return deltas
+
+    def reduce_blames(self):
+        self._reduce_text_blames()
+        self._reduce_byte_blames()
+
+    def _reduce_until_byte_blame(self, deltas, until_blame):
+        author, byte_count = until_blame
+        if author not in self.byte_ownership_since:
+            # We have a new author
+            deltas.append(BinaryDelta(author, 0, byte_count))
+        return deltas
+
+    def run(self):
+        try:
+            self.process_args()
+        except GitError as ex:
+            Formatter.terminal_output(str(ex), sys.stderr)
+            return 1
+        else:
+            self.populate_trees()
+            self.map_blames()
+            self.reduce_blames()
+
+            formatter = Formatter(self.loc_deltas, self.byte_deltas)
+            formatter.show_guilt_stats(self.loc_deltas)
+            if self.byte_deltas:
+                if self.loc_deltas:
+                    Formatter.terminal_output('---', sys.stdout)
+                formatter.show_guilt_stats(self.byte_deltas)
+            return 0
+
     def __init__(self):
         self.parser = setup_argparser()
         self.args = None
@@ -639,6 +690,33 @@ class PyGuilt(object):
                 sys.stderr
             )
             raise SystemExit(1)
+
+    def _reduce_since_byte_blame(self, deltas, since_blame):
+        author, byte_count = since_blame
+        until_byte_count = self.byte_ownership_until[author] or 0
+        deltas.append(BinaryDelta(author, byte_count, until_byte_count))
+        return deltas
+
+    def _reduce_since_text_blame(self, deltas, since_blame):
+        author, loc_count = since_blame
+        until_loc_count = self.loc_ownership_until[author] or 0
+        deltas.append(Delta(author, loc_count, until_loc_count))
+        return deltas
+
+    def _reduce_byte_blames(self):
+        self.byte_deltas = functools.reduce(
+            self._reduce_since_byte_blame,
+            self.byte_ownership_since.items(),
+            self.byte_deltas
+        )
+
+        self.byte_deltas = functools.reduce(
+            self._reduce_until_byte_blame,
+            self.byte_ownership_until.items(),
+            self.byte_deltas
+        )
+
+        self.byte_deltas.sort()
 
     def process_args(self):
         self.args = self.parser.parse_args()
@@ -718,84 +796,6 @@ class PyGuilt(object):
             if blame.versioned_file.repo_path in \
                     self.trees[blame.versioned_file.git_revision]:
                 blame.process()
-
-    def _reduce_since_text_blame(self, deltas, since_blame):
-        author, loc_count = since_blame
-        until_loc_count = self.loc_ownership_until[author] or 0
-        deltas.append(Delta(author, loc_count, until_loc_count))
-        return deltas
-
-    def _reduce_since_byte_blame(self, deltas, since_blame):
-        author, byte_count = since_blame
-        until_byte_count = self.byte_ownership_until[author] or 0
-        deltas.append(BinaryDelta(author, byte_count, until_byte_count))
-        return deltas
-
-    def _reduce_until_text_blame(self, deltas, until_blame):
-        author, loc_count = until_blame
-        if author not in self.loc_ownership_since:
-            # We have a new author
-            deltas.append(Delta(author, 0, loc_count))
-        return deltas
-
-    def _reduce_until_byte_blame(self, deltas, until_blame):
-        author, byte_count = until_blame
-        if author not in self.byte_ownership_since:
-            # We have a new author
-            deltas.append(BinaryDelta(author, 0, byte_count))
-        return deltas
-
-    def reduce_blames(self):
-        self._reduce_text_blames()
-        self._reduce_byte_blames()
-
-    def _reduce_text_blames(self):
-        self.loc_deltas = functools.reduce(
-            self._reduce_since_text_blame,
-            self.loc_ownership_since.items(),
-            self.loc_deltas
-        )
-
-        self.loc_deltas = functools.reduce(
-            self._reduce_until_text_blame,
-            self.loc_ownership_until.items(),
-            self.loc_deltas
-        )
-        self.loc_deltas.sort()
-
-    def _reduce_byte_blames(self):
-        self.byte_deltas = functools.reduce(
-            self._reduce_since_byte_blame,
-            self.byte_ownership_since.items(),
-            self.byte_deltas
-        )
-
-        self.byte_deltas = functools.reduce(
-            self._reduce_until_byte_blame,
-            self.byte_ownership_until.items(),
-            self.byte_deltas
-        )
-
-        self.byte_deltas.sort()
-
-    def run(self):
-        try:
-            self.process_args()
-        except GitError as ex:
-            Formatter.terminal_output(str(ex), sys.stderr)
-            return 1
-        else:
-            self.populate_trees()
-            self.map_blames()
-            self.reduce_blames()
-
-            formatter = Formatter(self.loc_deltas, self.byte_deltas)
-            formatter.show_guilt_stats(self.loc_deltas)
-            if self.byte_deltas:
-                if self.loc_deltas:
-                    Formatter.terminal_output('---', sys.stdout)
-                formatter.show_guilt_stats(self.byte_deltas)
-            return 0
 
 
 def setup_argparser():
