@@ -199,10 +199,8 @@ class VersionedFile(object):
         self.git_revision = revision
 
     def __repr__(self):
-        return "<VersionedFile {rev}:{path}>".format(
-            rev=self.git_revision,
-            path=self.repo_path
-        )
+        """TODO: Implement this function"""
+        pass
 
     def __eq__(self, rhs):
         return (rhs.repo_path and rhs.repo_path) == self.repo_path and \
