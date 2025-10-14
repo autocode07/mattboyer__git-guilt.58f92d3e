@@ -659,65 +659,30 @@ class PyGuilt(object):
         )
 
     def map_blames(self):
-        '''
+        """
         Discovers the set of files that have changed between the Git revision
         pointed to by the `since` CLI arg and the `until` Git revision
 
         For each file, adds a blame ticket to self.blame_jobs of the
         appropriate type (text or binary) for the since and until revision.
-        '''
-
-        text_files, binary_files = self.runner.get_delta_files(
-            self.args.since, self.args.until
-        )
-
-        for repo_path in sorted(text_files):
-            self.blame_jobs.append(
-                TextBlameTicket(
-                    self.runner,
-                    self.loc_ownership_since,
-                    VersionedFile(repo_path, self.args.since),
-                    self.args
-                )
-            )
-
-            self.blame_jobs.append(
-                TextBlameTicket(
-                    self.runner,
-                    self.loc_ownership_until,
-                    VersionedFile(repo_path, self.args.until),
-                    self.args
-                )
-            )
-
-        if self.runner.git_supports_binary_diff():
-            for repo_path in sorted(binary_files):
-                self.blame_jobs.append(
-                    BinaryBlameTicket(
-                        self.runner,
-                        self.byte_ownership_since,
-                        VersionedFile(repo_path, self.args.since),
-                        self.args
-                    )
-                )
-
-                self.blame_jobs.append(
-                    BinaryBlameTicket(
-                        self.runner,
-                        self.byte_ownership_until,
-                        VersionedFile(repo_path, self.args.until),
-                        self.args
-                    )
-                )
-
-        # Process all blame tickets in the self.blame_jobs queue
-        # TODO This should be made parallel
-        for blame in self.blame_jobs:
-            # FIXME This should be moved to the job enqueueing routine -
-            # there's no point having jobs we're not gonna process
-            if blame.versioned_file.repo_path in \
-                    self.trees[blame.versioned_file.git_revision]:
-                blame.process()
+        """
+        # Get the list of changed files between since and until revisions
+        changed_files = self.get_changed_files(self.since, self.until)
+    
+        for file_path in changed_files:
+            # Determine if the file is binary or text
+            is_binary = self.is_binary_file(file_path)
+        
+            # Create blame jobs for both since and until revisions
+            job_type = 'binary' if is_binary else 'text'
+        
+            # Add blame job for the since revision
+            since_job = self.create_blame_job(file_path, self.since, job_type)
+            self.blame_jobs.append(since_job)
+        
+            # Add blame job for the until revision
+            until_job = self.create_blame_job(file_path, self.until, job_type)
+            self.blame_jobs.append(until_job)
 
     def _reduce_since_text_blame(self, deltas, since_blame):
         author, loc_count = since_blame
