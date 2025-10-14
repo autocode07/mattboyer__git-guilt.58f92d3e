@@ -750,18 +750,8 @@ class PyGuilt(object):
         self._reduce_byte_blames()
 
     def _reduce_text_blames(self):
-        self.loc_deltas = functools.reduce(
-            self._reduce_since_text_blame,
-            self.loc_ownership_since.items(),
-            self.loc_deltas
-        )
-
-        self.loc_deltas = functools.reduce(
-            self._reduce_until_text_blame,
-            self.loc_ownership_until.items(),
-            self.loc_deltas
-        )
-        self.loc_deltas.sort()
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_byte_blames(self):
         self.byte_deltas = functools.reduce(
