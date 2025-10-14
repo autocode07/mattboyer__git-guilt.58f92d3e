@@ -726,10 +726,8 @@ class PyGuilt(object):
         return deltas
 
     def _reduce_since_byte_blame(self, deltas, since_blame):
-        author, byte_count = since_blame
-        until_byte_count = self.byte_ownership_until[author] or 0
-        deltas.append(BinaryDelta(author, byte_count, until_byte_count))
-        return deltas
+        """TODO: Implement this function"""
+        pass
 
     def _reduce_until_text_blame(self, deltas, until_blame):
         author, loc_count = until_blame
